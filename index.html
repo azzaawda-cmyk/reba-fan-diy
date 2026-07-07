@@ -146,6 +146,12 @@
         repeating-linear-gradient(45deg, rgba(255, 255, 255, .045) 0 8px, transparent 8px 16px);
     }
 
+    .app-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 300px;
+      gap: 16px;
+    }
+
     .canvas-wrap canvas {
       max-width: 100%;
       height: auto !important;
@@ -184,7 +190,10 @@
       }
 
       .app-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
       }
 
       .canvas-shell {
@@ -225,6 +234,10 @@
         white-space: nowrap;
       }
 
+      #quickUploadBtn {
+        display: inline-flex !important;
+      }
+
       .canvas-shell {
         padding: 8px;
         border-radius: 24px;
@@ -234,6 +247,8 @@
         min-height: min(72vh, 620px) !important;
         padding: 8px;
         border-radius: 20px;
+        width: 100%;
+        overflow: hidden;
       }
 
       .canvas-wrap canvas {
@@ -325,13 +340,14 @@
           <h2 class="mt-2 text-2xl font-semibold tracking-normal text-white sm:text-4xl">专属互动照片 DIY 工作台</h2>
         </div>
         <div class="mobile-action-bar flex flex-wrap gap-3">
+          <button type="button" id="quickUploadBtn" class="shine-button hidden rounded-2xl bg-white/8 px-4 py-3 text-sm text-white/86">上传照片</button>
           <button type="button" id="resetWorkBtn" class="shine-button rounded-2xl bg-rose-400/12 px-4 py-3 text-sm text-rose-100">删除作品</button>
           <button type="button" id="clearBtn" class="shine-button rounded-2xl bg-white/8 px-4 py-3 text-sm text-white/86">清空贴纸</button>
           <button type="button" id="exportBtn" class="shine-button rounded-2xl bg-gradient-to-r from-pink-300 via-fuchsia-300 to-violet-300 px-5 py-3 text-sm font-semibold text-slate-950">保存作品</button>
         </div>
       </div>
 
-      <div class="app-grid grid min-h-[calc(100vh-150px)] grid-cols-[280px_minmax(0,1fr)_300px] gap-4">
+      <div class="app-grid min-h-[calc(100vh-150px)]">
         <details class="tool-panel tool-disclosure glass rounded-[26px] p-4 shadow-panel" open>
           <summary>照片与滤镜</summary>
           <div class="tool-content">
@@ -611,6 +627,11 @@
     function bindUpload() {
       const input = document.getElementById('fileInput');
       const zone = document.getElementById('uploadZone');
+      const quickUpload = document.getElementById('quickUploadBtn');
+
+      if (quickUpload) {
+        quickUpload.addEventListener('click', triggerPhotoUpload);
+      }
 
       input.addEventListener('change', event => {
         const file = event.target.files && event.target.files[0];
@@ -635,6 +656,11 @@
         const file = event.dataTransfer.files && event.dataTransfer.files[0];
         if (file && file.type.startsWith('image/')) loadImageFile(file);
       });
+    }
+
+    function triggerPhotoUpload() {
+      const input = document.getElementById('fileInput');
+      if (input) input.click();
     }
 
     function loadImageFile(file) {
