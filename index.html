@@ -162,6 +162,18 @@
       -webkit-user-select: none;
     }
 
+    .canvas-wrap .canvas-container {
+      width: min(100%, 720px) !important;
+      height: auto !important;
+      aspect-ratio: 4 / 5;
+      max-width: 100%;
+    }
+
+    .canvas-wrap .canvas-container canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
     .floating-spark {
       position: fixed;
       width: 8px;
@@ -198,6 +210,14 @@
 
       .canvas-shell {
         order: -1;
+      }
+
+      .sticker-panel {
+        order: 0;
+      }
+
+      .photo-panel {
+        order: 1;
       }
     }
 
@@ -244,7 +264,7 @@
       }
 
       .canvas-wrap {
-        min-height: min(72vh, 620px) !important;
+        min-height: 0 !important;
         padding: 8px;
         border-radius: 20px;
         width: 100%;
@@ -253,8 +273,12 @@
 
       .canvas-wrap canvas {
         width: min(100%, 420px) !important;
-        height: auto !important;
+        height: 100% !important;
         border-radius: 18px;
+      }
+
+      .canvas-wrap .canvas-container {
+        width: min(100%, 420px) !important;
       }
 
       .tool-disclosure {
@@ -318,7 +342,7 @@
 
         <label class="mb-4 block">
           <span class="mb-2 block text-sm text-white/72">用户名</span>
-          <input id="username" autocomplete="username" class="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-white outline-none transition focus:border-pink-300/70 focus:bg-white/15" placeholder="qyx123456789" />
+          <input id="username" autocomplete="username" class="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-white outline-none transition focus:border-pink-300/70 focus:bg-white/15" placeholder="qyx" />
         </label>
 
         <label class="mb-6 block">
@@ -326,7 +350,7 @@
           <input id="password" type="password" autocomplete="current-password" class="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-white outline-none transition focus:border-pink-300/70 focus:bg-white/15" placeholder="请输入专属密码" />
         </label>
 
-        <button class="shine-button w-full rounded-2xl bg-gradient-to-r from-pink-400 via-fuchsia-400 to-violet-400 px-5 py-3 font-semibold text-slate-950" type="submit">
+        <button id="loginBtn" class="shine-button w-full rounded-2xl bg-gradient-to-r from-pink-400 via-fuchsia-400 to-violet-400 px-5 py-3 font-semibold text-slate-950" type="submit">
           进入专属空间
         </button>
         <p id="loginError" class="mt-4 h-5 text-center text-sm text-pink-200 opacity-0 transition">账号或密码不正确</p>
@@ -341,6 +365,9 @@
         </div>
         <div class="mobile-action-bar flex flex-wrap gap-3">
           <button type="button" id="quickUploadBtn" class="shine-button hidden rounded-2xl bg-white/8 px-4 py-3 text-sm text-white/86">上传照片</button>
+          <button type="button" id="photoScaleDownBtn" class="shine-button rounded-2xl bg-white/8 px-4 py-3 text-sm text-white/86">缩小照片</button>
+          <button type="button" id="photoScaleUpBtn" class="shine-button rounded-2xl bg-white/8 px-4 py-3 text-sm text-white/86">放大照片</button>
+          <button type="button" id="photoFitBtn" class="shine-button rounded-2xl bg-white/8 px-4 py-3 text-sm text-white/86">照片适配</button>
           <button type="button" id="resetWorkBtn" class="shine-button rounded-2xl bg-rose-400/12 px-4 py-3 text-sm text-rose-100">删除作品</button>
           <button type="button" id="clearBtn" class="shine-button rounded-2xl bg-white/8 px-4 py-3 text-sm text-white/86">清空贴纸</button>
           <button type="button" id="exportBtn" class="shine-button rounded-2xl bg-gradient-to-r from-pink-300 via-fuchsia-300 to-violet-300 px-5 py-3 text-sm font-semibold text-slate-950">保存作品</button>
@@ -348,7 +375,7 @@
       </div>
 
       <div class="app-grid min-h-[calc(100vh-150px)]">
-        <details class="tool-panel tool-disclosure glass rounded-[26px] p-4 shadow-panel" open>
+        <details class="tool-panel tool-disclosure photo-panel glass rounded-[26px] p-4 shadow-panel" open>
           <summary>照片与滤镜</summary>
           <div class="tool-content">
           <div class="mb-4 flex items-center justify-between">
@@ -382,7 +409,7 @@
           </div>
         </section>
 
-        <details class="tool-panel tool-disclosure glass rounded-[26px] p-4 shadow-panel" open>
+        <details class="tool-panel tool-disclosure sticker-panel glass rounded-[26px] p-4 shadow-panel" open>
           <summary>贴纸与触控</summary>
           <div class="tool-content">
           <div class="mb-4 flex items-center justify-between">
@@ -442,7 +469,7 @@
   </main>
 
   <script>
-    const VALID_USERNAME = 'qyx123456789';
+    const VALID_USERNAME = 'qyx';
     const VALID_PASSWORD = 'qyx1234567890';
 
     const loginScreen = document.getElementById('loginScreen');
@@ -633,6 +660,10 @@
         quickUpload.addEventListener('click', triggerPhotoUpload);
       }
 
+      document.getElementById('photoScaleDownBtn').addEventListener('click', () => scaleBaseImage(.9));
+      document.getElementById('photoScaleUpBtn').addEventListener('click', () => scaleBaseImage(1.1));
+      document.getElementById('photoFitBtn').addEventListener('click', resetBaseImageFit);
+
       input.addEventListener('change', event => {
         const file = event.target.files && event.target.files[0];
         if (file) loadImageFile(file);
@@ -678,12 +709,14 @@
             top: canvas.height / 2,
             scaleX: fit.scale,
             scaleY: fit.scale,
-            selectable: false,
-            evented: false,
+            selectable: true,
+            evented: true,
             imageSmoothing: true
           });
 
           baseImage = image;
+          baseImage.isBaseImage = true;
+          baseImage.fitScale = fit.scale;
           canvas.add(baseImage);
           canvas.sendToBack(baseImage);
           applyFilter(activeFilter);
@@ -696,6 +729,30 @@
 
     function getContainFit(imageWidth, imageHeight, boxWidth, boxHeight) {
       return { scale: Math.min(boxWidth / imageWidth, boxHeight / imageHeight) };
+    }
+
+    function scaleBaseImage(factor) {
+      if (!baseImage) return;
+      const nextScale = clamp(baseImage.scaleX * factor, baseImage.fitScale * .35, baseImage.fitScale * 4);
+      baseImage.scale(nextScale);
+      baseImage.setCoords();
+      canvas.setActiveObject(baseImage);
+      canvas.requestRenderAll();
+    }
+
+    function resetBaseImageFit() {
+      if (!baseImage) return;
+      baseImage.set({
+        left: canvas.width / 2,
+        top: canvas.height / 2,
+        scaleX: baseImage.fitScale,
+        scaleY: baseImage.fitScale,
+        angle: 0
+      });
+      baseImage.setCoords();
+      canvas.setActiveObject(baseImage);
+      canvas.sendToBack(baseImage);
+      canvas.requestRenderAll();
     }
 
     function paintEmptyState() {
